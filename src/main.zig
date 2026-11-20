@@ -8,8 +8,9 @@ const opengl_zig = @import("opengl_zig");
 const width = 1080;
 const height = 940;
 
-var window: ?*sdl.SDL_Window = undefined;
-var renderer: ?*sdl.SDL_Renderer = undefined;
+var window: *sdl.SDL_Window = undefined;
+var gl_context: sdl.SDL_GLContext = null;
+var procs: gl.ProcTable = undefined;
 
 fn init() !void {
     try errify(sdl.SDL_Init(sdl.SDL_INIT_VIDEO));
@@ -33,9 +34,15 @@ fn init() !void {
         if (gl.info.api == .gl and gl.info.version_major >= 3) sdl.SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG else 0,
     ));
 
-    try errify(sdl.SDL_CreateWindowAndRenderer("TEST", width, height, sdl.SDL_WINDOW_OPENGL | sdl.SDL_WINDOW_RESIZABLE, &window, &renderer));
+    const maybe_window = sdl.SDL_CreateWindow("TEST", width, height, sdl.SDL_WINDOW_OPENGL | sdl.SDL_WINDOW_FULLSCREEN);
 
-    try errify(sdl.SDL_SetRenderLogicalPresentation(renderer, width, height, sdl.SDL_LOGICAL_PRESENTATION_LETTERBOX));
+    if (maybe_window) |zeker_window| {
+        window = zeker_window;
+    } else {
+        return error.NoWindow;
+    }
+
+    gl_context = sdl.SDL_GL_CreateContext(window) orelse return error.NoContext;
 }
 
 fn errify(to_err: bool) !void {
@@ -46,8 +53,14 @@ fn errify(to_err: bool) !void {
 
 pub fn main(_: std.process.Init) !void {
     try init();
+    defer {
+        _ = sdl.SDL_GL_DestroyContext(gl_context);
+        sdl.SDL_DestroyWindow(window);
+        sdl.SDL_Quit();
+    }
 
-    std.debug.print("Hello world!", .{});
+    try errify(procs.init(sdl.SDL_GL_GetProcAddress));
+    gl.makeProcTableCurrent(&procs);
 
     var should_close = false;
     while (!should_close) {
@@ -59,13 +72,11 @@ pub fn main(_: std.process.Init) !void {
                 },
                 else => {},
             }
-
-            try errify(sdl.SDL_RenderClear(renderer));
-
-            var one: f64 = 1.0;
-            try errify(sdl.SDL_GetRenderDrawColorFloat(renderer, @ptrCast(&one), @ptrCast(&one), @ptrCast(&one), @ptrCast(&one)));
-
-            try errify(sdl.SDL_RenderPresent(renderer));
         }
+
+        gl.ClearColor(0.2, 0.3, 0.3, 1.0);
+        gl.Clear(gl.COLOR_BUFFER_BIT);
+
+        try errify(sdl.SDL_GL_SwapWindow(window));
     }
 }
