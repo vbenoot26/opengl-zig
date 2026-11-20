@@ -1,0 +1,21 @@
+.{
+    .name = .opengl_zig,
+    .version = "0.0.0",
+    .fingerprint = 0x94951ef073329d92,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .zigglgen = .{
+            .url = "git+https://github.com/castholm/zigglgen.git#41963ef61c7bf7099123332ece8e0633ab50ee6d",
+            .hash = "zigglgen-0.6.0-ziggli7MLwAs8tDn3K7yI_GLDra1zd1tNoUidz2e2IMd",
+        },
+        .sdl = .{
+            .url = "git+https://github.com/allyourcodebase/SDL?ref=main#c487899ddf4fb116e090b6c03d1acf190190124c",
+            .hash = "sdl-1.0.12+3.4.18-i4QD0RgPqgDRMeF4ALfge3F7OdExzop5V1Qer82VQuOm",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
